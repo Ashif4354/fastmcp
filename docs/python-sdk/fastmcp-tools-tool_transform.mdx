@@ -72,6 +72,9 @@ apply_transformations_to_tools(tools: dict[str, Tool], transformations: dict[str
 Apply a list of transformations to a list of tools. Tools that do not have any transformations
 are left unchanged.
 
+Note: tools dict is keyed by prefixed key (e.g., "tool:my_tool"),
+but transformations are keyed by tool name (e.g., "my_tool").
+
 
 ## Classes
 
@@ -83,6 +86,16 @@ Configuration for transforming a parent tool's argument.
 This class allows fine-grained control over how individual arguments are transformed
 when creating a new tool from an existing one. You can rename arguments, change their
 descriptions, add default values, or hide them from clients while passing constants.
+
+**Attributes:**
+- `name`: New name for the argument. Use None to keep original name, or ... for no change.
+- `description`: New description for the argument. Use None to remove description, or ... for no change.
+- `default`: New default value for the argument. Use ... for no change.
+- `default_factory`: Callable that returns a default value. Cannot be used with default.
+- `type`: New type for the argument. Use ... for no change.
+- `hide`: If True, hide this argument from clients but pass a constant value to parent.
+- `required`: If True, make argument required (remove default). Use ... for no change.
+- `examples`: Examples for the argument. Use ... for no change.
 
 **Examples:**
 
@@ -167,6 +180,13 @@ The transformation can be purely schema-based (argument renaming, dropping, etc.
 or can include a custom function that uses forward() to call the parent tool
 with transformed arguments. Output schemas and structured outputs are automatically
 inherited from the parent tool but can be overridden or disabled.
+
+**Attributes:**
+- `parent_tool`: The original tool that this tool was transformed from.
+- `fn`: The function to execute when this tool is called (either the forwarding
+function for pure transformations or a custom user function).
+- `forwarding_fn`: Internal function that handles argument transformation and
+validation when forward() is called from custom functions.
 
 
 **Methods:**
